@@ -1,3 +1,4 @@
+import { ChartColumn, Sun, Moon } from 'lucide-react';
 import '../Styles/Header.css';
 
 export default function Header({
@@ -13,7 +14,7 @@ export default function Header({
         <header className="header">
             <div className="header-left">
                 <div className="header-icon">
-                    <i className="fa-solid fa-chart-simple text-xl"></i>
+                    <ChartColumn size={20} />
                 </div>
                 <div className="header-title">
                     <h1>Github Activity Tracker</h1>
@@ -50,9 +51,9 @@ export default function Header({
                 {/* Theme Toggle Button */}
                 <button onClick={toggleTheme} title="Toggle Theme">
                     {theme === 'light' ? (
-                        <i className="fa-solid fa-sun" style={{ color: '#f59e0b' }}></i>
+                        <Sun size={18} style={{ color: '#f59e0b' }} />
                     ) : (
-                        <i className="fa-solid fa-moon" style={{ color: '#cbd5e1' }}></i>
+                        <Moon size={18} style={{ color: '#cbd5e1' }} />
                     )}
                 </button>
             </div>

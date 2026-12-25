@@ -1,3 +1,4 @@
+import { GitPullRequest } from 'lucide-react'
 import '../Styles/Pages.css'
 
 export default function PullRequests({ data }) {
@@ -56,7 +57,7 @@ export default function PullRequests({ data }) {
               prs.map((pr, i) => (
                 <tr key={i}>
                   <td className="font-bold">
-                    <i className="fa-solid fa-code-pull-request text-indigo-500 mr-2"></i>
+                    <GitPullRequest size={18} style={{ color: '#6366f1', marginRight: '8px' }} />
                     {pr.title}
                   </td>
                   <td>{pr.author}</td>

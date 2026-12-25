@@ -1,4 +1,5 @@
-import '../Styles/KpiCard.css'
+import { TrendingUp, TrendingDown } from 'lucide-react';
+import '../Styles/KpiCard.css';
 
 export default function KpiCard({ label, value, change, color, icon }) {
     // Agar change null hai (jaise Stars mein), toh error na aaye
@@ -20,10 +21,10 @@ export default function KpiCard({ label, value, change, color, icon }) {
             {change !== null && (
                 <p className={up ? 'kpi-change up' : 'kpi-change down'}>
                     {up ? (
-                  <><i className="fa-solid fa-arrow-trend-up"></i> +{change}%</>
-                ) : (
-                  <><i className="fa-solid fa-arrow-trend-down"></i> {change}%</>
-                )}
+                        <><TrendingUp size={14} /> +{change}%</>
+                    ) : (
+                        <><TrendingDown size={14} /> {change}%</>
+                    )}
                 </p>
             )}
         </div>

@@ -1,22 +1,36 @@
+import {
+  ArrowUp,
+  GitPullRequest,
+  CircleAlert,
+  Star,
+  GitFork,
+  Plus,
+  Trash2,
+  Tag,
+  MessageSquare,
+  CheckCheck,
+  UserPlus,
+  Zap,
+} from 'lucide-react'
 import '../Styles/Pages.css'
 
 export default function Events({ data }) {
   const events = data.allEvents || []
 
-  const getEventStyle = (eventName) => {
-    switch (eventName) {
-      case 'Push': return { icon: 'fa-arrow-up', color: '#10b981' } // Green
-      case 'PRs': return { icon: 'fa-code-pull-request', color: '#6366f1' } // Indigo
-      case 'Issues': return { icon: 'fa-circle-exclamation', color: '#f59e0b' } // Amber
-      case 'Stars': return { icon: 'fa-star', color: '#eab308' } // Yellow
-      case 'Forks': return { icon: 'fa-code-fork', color: '#14b8a6' } // Teal
-      case 'Created': return { icon: 'fa-plus', color: '#8b5cf6' } // Purple
-      case 'Deleted': return { icon: 'fa-trash', color: '#ef4444' } // Red
-      case 'Releases': return { icon: 'fa-tag', color: '#f97316' } // Orange
-      case 'Issue Comments': return { icon: 'fa-comment', color: '#3b82f6' } // Blue
-      case 'PR Reviews': return { icon: 'fa-check-double', color: '#06b6d4' } // Cyan
-      case 'Members': return { icon: 'fa-user-plus', color: '#8b5cf6' } // Purple
-      default: return { icon: 'fa-bolt', color: '#a855f7' } // Default
+  const getEventStyle = (type) => {
+    switch (type) {
+      case 'Push': return { Icon: ArrowUp, color: '#10b981' }
+      case 'PRs': return { Icon: GitPullRequest, color: '#6366f1' }
+      case 'Issues': return { Icon: CircleAlert, color: '#f59e0b' }
+      case 'Stars': return { Icon: Star, color: '#eab308' }
+      case 'Forks': return { Icon: GitFork, color: '#14b8a6' }
+      case 'Created': return { Icon: Plus, color: '#8b5cf6' }
+      case 'Deleted': return { Icon: Trash2, color: '#ef4444' }
+      case 'Releases': return { Icon: Tag, color: '#f97316' }
+      case 'Issue Comments': return { Icon: MessageSquare, color: '#3b82f6' }
+      case 'PR Reviews': return { Icon: CheckCheck, color: '#06b6d4' }
+      case 'Members': return { Icon: UserPlus, color: '#8b5cf6' }
+      default: return { Icon: Zap, color: '#a855f7' }
     }
   }
 
@@ -29,7 +43,7 @@ export default function Events({ data }) {
           return (
             <div key={i} className="list-item">
               <div className="event-icon" style={{ background: style.color + '20', color: style.color }}>
-                <i className={`fa-solid ${style.icon}`}></i>
+                <style.Icon size={16} style={{ color: style.color }} />
               </div>
               <div className="list-content">
                 <h4>{e.name}</h4>

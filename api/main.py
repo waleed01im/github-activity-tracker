@@ -14,9 +14,11 @@ app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    # allow_origins=["http://localhost:5173", 
-    #         "https://tracegit.vercel.app"], 
-    allow_origins=["*"],  
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "https://tracegit.vercel.app",  # agar frontend Vercel par deployed hai to
+    ],  
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -61,11 +63,11 @@ def get_dashboard_data(repo: str = "All", days: str = "all", client_version: str
             is_cache_valid = (current_time - cached_time) < CACHE_TTL
 
             if client_version and client_version != cached_updated_at:
-                print(f"⚠️ Client has newer version. Bypassing cache for {cache_key}")
+                print(f" Client has newer version. Bypassing cache for {cache_key}")
                 is_cache_valid = False 
                 
             if is_cache_valid:
-                print(f"⚡ Serving from FastAPI CACHE: {cache_key}")
+                print(f" Serving from FastAPI CACHE: {cache_key}")
                 return cached_result
 
         if repo == "All" and days == "all":

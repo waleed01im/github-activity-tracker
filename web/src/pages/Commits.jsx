@@ -1,3 +1,4 @@
+import { GitCommitHorizontal } from 'lucide-react'
 import '../Styles/Pages.css'
 
 export default function Commits({ data }) {
@@ -58,7 +59,7 @@ export default function Commits({ data }) {
         {commits.map((c, i) => (
           <div key={i} className="list-item">
             <div className="commit-icon">
-              <i className="fa-solid fa-code-commit"></i>
+              <GitCommitHorizontal size={18} />
             </div>
             <div className="list-content">
               {/* <h4>{c.msg}</h4> */}

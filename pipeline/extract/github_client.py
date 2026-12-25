@@ -63,7 +63,7 @@ def post_graphql(query, variables, retries=3):
         time.sleep(wait)
 
 
-def fetch_events(full_name):
+def fetch_events(full_name): 
     params = {"per_page": 100}
     items = []
     pages = 0

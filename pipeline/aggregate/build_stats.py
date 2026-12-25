@@ -8,6 +8,8 @@ import pandas as pd
 from pipeline.config import REPOS_FILE
 from pipeline.load.supabase_client import get_client
 
+from concurrent.futures import ThreadPoolExecutor
+
 DAYS = 60
 OUT_FILE = Path("data/dashboard_stats.json")
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
@@ -32,22 +34,38 @@ EVENT_NAMES = {
 MERGE_BINS = [0, 1, 6, 24, 72, 168, float("inf")]
 MERGE_LABELS = ["<1h", "1-6h", "6-24h", "1-3d", "3-7d", "7d+"]
 
-def load_table(client, name, cutoff_date=None, repo_id=None, page=1000):
+COLUMNS = {
+    "repos": "id,full_name,language,stars,forks",
+    "commits": "sha,repo_id,author_login,committed_at",
+    "pull_requests": "id,repo_id,title,state,user_login,created_at,merged_at",
+    "events": "id,repo_id,type,created_at",
+    "issues": "id,repo_id,user_login,created_at",
+}
+
+def load_table(client, name, cutoff_date=None, repo_id=None, page=10000):
     t0 = time.time()
     rows, start = [], 0
     order_col = "sha" if name == "commits" else "id"   
     while True:
-        query = client.table(name).select("*")
+        query = client.table(name).select(COLUMNS[name])
 
         if cutoff_date:
-            date_col = "committed_at" if name == "commits" else ("created_at" if name in ["pull_requests", "issues"] else None)
+            date_col = "committed_at" if name == "commits" else ("created_at" if name in ["events","pull_requests", "issues"] else None)
             if date_col:
                 query = query.gte(date_col, cutoff_date.isoformat())
 
         if repo_id and name != "repos":
             query = query.eq("repo_id", repo_id)
 
-        chunk = query.order(order_col).range(start, start + page - 1).execute().data
+        for attempt in range(3):
+            try:
+                chunk = query.order(order_col).range(start, start + page - 1).execute().data
+                break
+            except Exception as e:
+                print(f"{name}: attempt {attempt + 1} failed: {e}")
+                if attempt == 2:
+                    raise
+                time.sleep(2)
         rows.extend(chunk)
 
         if len(chunk) < page:
@@ -55,7 +73,30 @@ def load_table(client, name, cutoff_date=None, repo_id=None, page=1000):
         start += page
 
     print(f"{name}: {len(rows)} rows in {time.time() - t0:.1f}s")
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows, columns=COLUMNS[name].split(","))
+
+
+def load_events_agg(client, cutoff_date=None, repo_id=None):
+    t0 = time.time()
+    params = {}
+    if repo_id is not None:
+        params["p_repo_id"] = int(repo_id)
+    if cutoff_date is not None:
+        params["p_cutoff"] = cutoff_date.isoformat()
+
+    res = client.rpc("get_events_aggregated", params).execute()
+    rows = res.data or []
+    df = pd.DataFrame(rows, columns=["event_type", "day", "repo_id", "cnt"])
+
+    if not df.empty:
+        df["cnt"] = pd.to_numeric(df["cnt"], errors="coerce").fillna(0).astype(int)
+        df["type"] = df["event_type"]
+        df["created_at"] = pd.to_datetime(df["day"], utc=True)
+    else:
+        df = pd.DataFrame(columns=["event_type", "day", "repo_id", "cnt", "type", "created_at"])
+
+    print(f"events(agg): {len(df)} rows in {time.time() - t0:.1f}s")
+    return df
 
 def pct(recent, before):
     if before == 0:
@@ -66,7 +107,6 @@ def pct(recent, before):
 def trim_weeks(weekly, now):
     weekly = weekly[weekly.index < now.normalize()]  # abhi ka adhoora hafta 
     return weekly.iloc[1:].tail(8)                   # pehla adhoora hafta 
-
 
 
 def build_stats(client, days=60, target_repo=None):
@@ -84,24 +124,22 @@ def build_stats(client, days=60, target_repo=None):
         if not match.empty:
             repo_id = match.iloc[0]['id']
 
-    commits = load_table(client, "commits", cutoff_date=cutoff, repo_id=repo_id)
-    prs = load_table(client, "pull_requests", cutoff_date=cutoff, repo_id=repo_id)
-    events = load_table(client, "events", cutoff_date=cutoff, repo_id=repo_id) 
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        f_commits = pool.submit(load_table, get_client(), "commits", cutoff, repo_id)
+        f_prs     = pool.submit(load_table, get_client(), "pull_requests", cutoff, repo_id)
+        f_events  = pool.submit(load_events_agg, get_client(), cutoff, repo_id)
+        f_issues  = pool.submit(load_table, get_client(), "issues", cutoff, repo_id)
 
-    try:
-        issues = load_table(client, "issues", cutoff_date=cutoff, repo_id=repo_id)
-    except Exception:
-        issues = pd.DataFrame()
-        
-    # ... (Baqi ka aapka code waisa hi rahega)
-
+        commits = f_commits.result()
+        prs     = f_prs.result()
+        events  = f_events.result()
+        issues  = f_issues.result()    
+    
     # ---- Dynamic Repo Filtering  ----
     if target_repo and target_repo != "All":
-        # Repo ID find karein
         repo_match = repos[repos['full_name'].str.contains(target_repo, case=False, na=False)]
         if not repo_match.empty:
             rid = repo_match.iloc[0]['id']
-            # Sirf us repo ka data rakhein
             commits = commits[commits['repo_id'] == rid]
             prs = prs[prs['repo_id'] == rid]
             events = events[events['repo_id'] == rid]
@@ -122,7 +160,15 @@ def build_stats(client, days=60, target_repo=None):
         if e in EVENT_NAMES: return EVENT_NAMES[e]
         return str(e).replace("Event", "")
 
-    ev_all = events["type"].apply(clean_event_name).value_counts()
+    if not events.empty:
+        ev_all = (
+            events.assign(clean_type=events["type"].apply(clean_event_name))
+            .groupby("clean_type")["cnt"]
+            .sum()
+            .sort_values(ascending=False)
+        )
+    else:
+        ev_all = pd.Series(dtype="int64")
     
     top_3_events = ev_all.head(3)
     event_items = [{"name": n, "value": int(v)} for n, v in top_3_events.items()]

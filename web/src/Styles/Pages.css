@@ -142,8 +142,14 @@
 .contrib-stats {
   display: flex; gap: 16px; font-size: 13px; font-weight: 600; color: var(--subtext);
 }
-.contrib-stats i { margin-right: 4px; color: var(--brand-500); }
 
+.contrib-stats svg {
+  margin-right: 4px;
+  color: var(--brand-500);
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
 
 
 .custom-tooltip {
@@ -244,11 +250,13 @@
   align-items: center;
 }
 
-.search-box i {
+.search-box svg {
   position: absolute;
   left: 14px;
   color: var(--subtext);
-  font-size: 13px;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
 }
 
 .search-box input {
@@ -342,8 +350,10 @@
   gap: 8px;
 }
 
-.repo-name i {
-  font-size: 16px;
+.repo-name svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
 }
 
 .repo-desc {

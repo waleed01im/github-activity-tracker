@@ -67,10 +67,16 @@ create table if not exists dashboard_stats (
 
 
 -- indexes
-create index if not exists idx_events_repo      on events (repo_id);
 create index if not exists idx_events_created   on events (created_at);
 create index if not exists idx_commits_repo     on commits (repo_id);
 create index if not exists idx_commits_time     on commits (committed_at);
 create index if not exists idx_prs_repo         on pull_requests (repo_id);
 create index if not exists idx_issues_repo      on issues (repo_id);
 
+create index if not exists idx_prs_created        on pull_requests (created_at);
+create index if not exists idx_issues_created     on issues (created_at);
+create index if not exists idx_commits_repo_time  on commits (repo_id, committed_at);
+
+
+create index concurrently idx_events_agg
+  on events (repo_id, created_at, type);

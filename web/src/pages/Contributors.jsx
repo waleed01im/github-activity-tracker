@@ -1,3 +1,4 @@
+import { ShieldCheck } from 'lucide-react'
 import '../Styles/Pages.css'
 
 export default function Contributors({ data }) {
@@ -29,7 +30,7 @@ export default function Contributors({ data }) {
           <h2 className="page-title">Human Contributor Leaderboard</h2>
         </div>
         <div className="bot-filter-badge">
-          <i className="fa-solid fa-shield-halved"></i> Bot Filter Active
+          <ShieldCheck size={16} /> Bot Filter Active
         </div>
       </div>
 

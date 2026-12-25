@@ -32,9 +32,11 @@
   transition: all 0.3s ease;
 }
 
-.sidebar-logo i {
+.sidebar-logo svg {
   color: white;
-  font-size: 25px;
+  width: 25px;
+  height: 25px;
+  box-sizing: content-box;
   background: black;
   border-radius: 12px;
   padding: 10px;
@@ -57,6 +59,9 @@
   cursor: pointer;
   padding: 8px;
   transition: transform 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .sidebar-nav {
@@ -84,10 +89,9 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.sidebar-item i {
-  width: 20px;
-  text-align: center;
-  font-size: 16px;
+.sidebar-item svg {
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
 }
 

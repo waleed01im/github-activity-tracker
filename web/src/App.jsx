@@ -1,4 +1,21 @@
 import { useState, useEffect, useRef } from 'react'
+import {
+  Star,
+  GitFork,
+  GitCommitHorizontal,
+  GitPullRequest,
+  Users,
+  ChartColumn,
+  ChartLine,
+  ChartScatter,
+  CalendarCheck,
+  CalendarDays,
+  Clock,
+  Zap,
+  Timer,
+  Code,
+  Layers,
+} from 'lucide-react'
 import useTheme from './hooks/usetheme'
 import loadVideo from './assets/loading.webm'
 
@@ -23,14 +40,14 @@ import PullRequests from './pages/PullRequests.jsx'
 import Commits from './pages/Commits.jsx'
 import Events from './pages/Events.jsx'
 
-const API = import.meta.env.VITE_API_URL
+const API = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000'
 
 const KPI_ICONS = {
-  'Total Commits': 'fa-code-commit',
-  'Total PRs': 'fa-code-pull-request',
-  'Total Stars': 'fa-star',
-  'Total Forks': 'fa-code-fork',
-  Contributors: 'fa-users',
+  'Total Commits': GitCommitHorizontal,
+  'Total PRs': GitPullRequest,
+  'Total Stars': Star,
+  'Total Forks': GitFork,
+  Contributors: Users,
 }
 
 // ---- Cache Helpers ----
@@ -61,8 +78,6 @@ export default function App() {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
 
-  // initialLoad state: render ke liye (full screen loading)
-  // initialLoadRef: effect ke andar check ke liye
   const [initialLoad, setInitialLoad] = useState(true)
   const initialLoadRef = useRef(true)
 
@@ -75,48 +90,36 @@ export default function App() {
       const isDefaultView = selectedRepo === 'All' && selectedDays === 'all'
 
       if (cached) {
-        // Cache hai: data foran set karo
         setData(cached.data)
         if (selectedRepo === 'All' && cached.data?.allRepositories) {
           setAllRepos(cached.data.allRepositories)
         }
-        // Refresh par loading chalti rahe, filter change par nahi
         if (!initialLoadRef.current) setLoading(false)
       } else {
         setLoading(true)
       }
 
       try {
-        if (!isDefaultView) {
-          const response = await fetch(
-            `${API}/api/dashboard?repo=${selectedRepo}&days=${selectedDays}`
-          )
-          if (!response.ok) throw new Error('API Error')
+        const versionRes = await fetch(`${API}/api/version`)
+        if (!versionRes.ok) throw new Error('Version API Error')
+        const { updated_at } = await versionRes.json()
+        if (cancelled) return
 
-          const result = await response.json()
-          if (cancelled) return
+        if (cached && updated_at && cached.version === updated_at) return
 
-          writeCache(cacheKey, { version: result.updatedAt, data: result })
-          setData(result)
-        } else {
-          const versionRes = await fetch(`${API}/api/version`)
-          if (!versionRes.ok) throw new Error('Version API Error')
-          const versionData = await versionRes.json()
+        setLoading(true)
 
-          if (!(cached && cached.version === versionData.updated_at)) {
-            const response = await fetch(
-              `${API}/api/dashboard?repo=All&days=all&client_version=${versionData.updated_at}`
-            )
-            if (!response.ok) throw new Error('API Error')
+        let url = `${API}/api/dashboard?repo=${selectedRepo}&days=${selectedDays}`
+        if (isDefaultView) url += `&client_version=${updated_at}`
 
-            const result = await response.json()
-            if (cancelled) return
+        const response = await fetch(url)
+        if (!response.ok) throw new Error('API Error')
+        const result = await response.json()
+        if (cancelled) return
 
-            writeCache(cacheKey, { version: result.updatedAt, data: result })
-            setData(result)
-            if (result.allRepositories) setAllRepos(result.allRepositories)
-          }
-        }
+        writeCache(cacheKey, { version: updated_at, data: result })
+        setData(result)
+        if (isDefaultView && result.allRepositories) setAllRepos(result.allRepositories)
       } catch (error) {
         console.error('Error fetching data:', error)
       } finally {
@@ -139,7 +142,6 @@ export default function App() {
     setTheme(theme === 'light' ? 'dark' : 'light')
   }
 
-  // Page refresh: full screen loading
   if (loading && initialLoad) {
     return (
       <div
@@ -156,7 +158,6 @@ export default function App() {
     )
   }
 
-  // API fail ho jaye aur data na mile
   if (!data && !loading) {
     return (
       <div
@@ -189,7 +190,6 @@ export default function App() {
         />
 
         <main className="content" style={{ position: 'relative' }}>
-          {/* Cache na ho to purane charts ke upar loading overlay */}
           {loading && (
             <div
               style={{
@@ -213,24 +213,23 @@ export default function App() {
               {tab === 'Dashboard' && (
                 <>
                   <div className="kpi-row">
-                    {data.kpis.map((k) => (
-                      <KpiCard
-                        key={k.label}
-                        {...k}
-                        icon={
-                          <i className={'fa-solid ' + (KPI_ICONS[k.label] || 'fa-chart-simple')} />
-                        }
-                      />
-                    ))}
+                    {data.kpis.map((k) => {
+                      const IconComponent = KPI_ICONS[k.label] || ChartColumn
+                      return (
+                        <KpiCard
+                          key={k.label}
+                          {...k}
+                          icon={<IconComponent size={22} />}
+                        />
+                      )
+                    })}
                   </div>
 
                   <div className="row row-full">
                     <ContributionHeatmap
                       title="Contribution Activity"
                       data={data.heatmap || {}}
-                      icon={
-                        <i className="fa-solid fa-calendar-check" style={{ color: '#10b981' }} />
-                      }
+                      icon={<CalendarCheck size={18} style={{ color: '#10b981' }} />}
                     />
                   </div>
 
@@ -239,18 +238,13 @@ export default function App() {
                       title="Weekly Activity"
                       labels={data.weeklyActivity?.labels || []}
                       datasets={data.weeklyActivity?.datasets || []}
-                      icon={<i className="fa-solid fa-chart-line" style={{ color: '#6366f1' }} />}
+                      icon={<ChartLine size={18} style={{ color: '#6366f1' }} />}
                     />
                     <DonutCard
                       title="PR Status Distribution"
                       centerLabel="Total PRs"
                       items={data.prStatus || []}
-                      icon={
-                        <i
-                          className="fa-solid fa-code-pull-request"
-                          style={{ color: '#14b8a6' }}
-                        />
-                      }
+                      icon={<GitPullRequest size={18} style={{ color: '#14b8a6' }} />}
                     />
                   </div>
 
@@ -259,12 +253,12 @@ export default function App() {
                       title="Activity by Category"
                       centerLabel="Commits"
                       items={data.categories || []}
-                      icon={<i className="fa-solid fa-layer-group" style={{ color: '#10b981' }} />}
+                      icon={<Layers size={18} style={{ color: '#10b981' }} />}
                     />
                     <ScatterCard
                       title="Repository Engagement Matrix"
                       data={data.repoEngagement || []}
-                      icon={<i className="fa-solid fa-braille" style={{ color: '#f59e0b' }} />}
+                      icon={<ChartScatter size={18} style={{ color: '#f59e0b' }} />}
                     />
                   </div>
 
@@ -275,7 +269,7 @@ export default function App() {
                       values={data.weekday?.values || []}
                       color="#3b3ef5"
                       rotate={30}
-                      icon={<i className="fa-solid fa-calendar-day" style={{ color: '#6366f1' }} />}
+                      icon={<CalendarDays size={18} style={{ color: '#6366f1' }} />}
                     />
                     <TrendCard
                       title="Hour Pattern (PKT)"
@@ -283,7 +277,7 @@ export default function App() {
                       values={data.hours?.values || []}
                       showline={false}
                       color="#14b8a6"
-                      icon={<i className="fa-solid fa-clock" style={{ color: '#3b82f6' }} />}
+                      icon={<Clock size={18} style={{ color: '#3b82f6' }} />}
                     />
                     <ContributorsCard items={data.contributors || []} />
                     <DonutCard
@@ -293,7 +287,7 @@ export default function App() {
                       height={130}
                       width={130}
                       compact
-                      icon={<i className="fa-solid fa-bolt" style={{ color: '#a855f7' }} />}
+                      icon={<Zap size={18} style={{ color: '#a855f7' }} />}
                     />
                   </div>
 
@@ -305,14 +299,14 @@ export default function App() {
                       labels={data.mergeTime?.labels || []}
                       values={data.mergeTime?.values || []}
                       color="#30dfca"
-                      icon={<i className="fa-solid fa-stopwatch" style={{ color: '#6366f1' }} />}
+                      icon={<Timer size={18} style={{ color: '#6366f1' }} />}
                     />
                     <HorizontalBarCard
                       title="Top Languages by Repositories"
                       color="#3b3ef5"
                       labels={data.topLanguages?.map((l) => l.name) || []}
                       values={data.topLanguages?.map((l) => l.value) || []}
-                      icon={<i className="fa-solid fa-code" style={{ color: '#6366f1' }} />}
+                      icon={<Code size={18} style={{ color: '#6366f1' }} />}
                     />
                   </div>
                 </>

@@ -1,3 +1,4 @@
+import { Book, GitCommitHorizontal, Star } from 'lucide-react'
 import '../Styles/Pages.css'
 
 export default function Repositories({ data }) {
@@ -57,18 +58,18 @@ export default function Repositories({ data }) {
                 </div>
                 
                 <h3 className="repo-name">
-                  <i className="fa-solid fa-book text-indigo-500"></i> {repo.name}
+                  <Book size={16} style={{ color: '#6366f1' }} /> {repo.name}
                 </h3>
                 
                 <p className="repo-desc">{meta.desc}</p>
                 
                 <div className="repo-footer">
                   <span className="repo-stat">
-                    <i className="fa-solid fa-code-commit" style={{ color: '#6366f1' }}></i> 
+                    <GitCommitHorizontal size={16} style={{ color: '#6366f1' }} />
                     {repo.value.toLocaleString()} commits
                   </span>
                   <span className="repo-stat">
-                    <i className="fa-solid fa-star" style={{ color: '#eab308' }}></i> 
+                    <Star size={16} style={{ color: '#eab308' }} />
                     {repo.stars ? repo.stars.toLocaleString() : 0} stars
                   </span>
                 </div>

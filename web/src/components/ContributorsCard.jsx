@@ -1,3 +1,4 @@
+import { Trophy } from 'lucide-react'
 import '../Styles/ContributorsCard.css'
 
 export default function ContributorsCard({ items }) {
@@ -8,9 +9,7 @@ export default function ContributorsCard({ items }) {
     <div className="card chart-card">
       <div className="chart-head">
         <h3 className="chart-title">
-          {/* <span className="chart-icon"> */}
-            <i className="fa-solid fa-trophy" />
-          {/* </span> */}
+          <Trophy size={17} />
           Top Contributors
         </h3>
       </div>
@@ -35,7 +34,7 @@ export default function ContributorsCard({ items }) {
                   />
                 </div>
                 <span className="contrib-count">
-                  <b>{item.commits.toLocaleString()}</b> 
+                  <b>{item.commits.toLocaleString()}</b>
                   <small> commits</small>
                 </span>
               </div>

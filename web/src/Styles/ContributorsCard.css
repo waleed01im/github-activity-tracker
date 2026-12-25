@@ -37,11 +37,12 @@
   from { width: 0; }
 }
 
-.chart-title i{
+.chart-title svg {
   color: #3b3ef5;
-  font-size: 17px;
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
 }
-
 
 .contrib-info {
   flex: 1;
