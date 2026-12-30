@@ -35,6 +35,7 @@ EVENT_NAMES = {
 MERGE_BINS = [0, 1, 6, 24, 72, 168, float("inf")]
 MERGE_LABELS = ["<1h", "1-6h", "6-24h", "1-3d", "3-7d", "7d+"]
 
+
 COLUMNS = {
     "repos": "id,full_name,language,stars,forks",
     "commits": "sha,repo_id,author_login,committed_at",
