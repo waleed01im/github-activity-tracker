@@ -10,7 +10,7 @@ from pipeline.load.supabase_client import get_client
 
 from concurrent.futures import ThreadPoolExecutor
 
-DAYS = 60
+DAYS =  60
 OUT_FILE = Path("data/dashboard_stats.json")
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 EVENT_NAMES = {
@@ -67,6 +67,8 @@ def load_table(client, name, cutoff_date=None, repo_id=None, page=10000):
                     raise
                 time.sleep(2)
         rows.extend(chunk)
+
+
 
         if len(chunk) < page:
             break
