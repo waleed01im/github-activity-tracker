@@ -14,7 +14,7 @@ def load_latest(name):
 
 
 def flatten_repo(repo):
-    return {
+    return  {
         "id": repo.get("id"),
         "full_name": repo.get("full_name"),
         "language": repo.get("language"),
