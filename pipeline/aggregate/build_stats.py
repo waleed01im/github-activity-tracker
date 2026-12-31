@@ -12,6 +12,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 DAYS =  60
 
+
+
 OUT_FILE = Path("data/dashboard_stats.json")
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 EVENT_NAMES = {
