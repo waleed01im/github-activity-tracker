@@ -20,7 +20,7 @@ OUT_FILE = Path("data/discovered_repos.json")
 
 EXCLUDE_TOPICS = ["ai", "llm", "chatgpt", "claude"]
 
-BAD_WORDS =  [
+BAD_WORDS =   [
     "ai", "llm", "llms", "agent", "agents", "claude", "gpt", "chatgpt",
     "openai", "copilot", "skill", "skills",
     "awesome", "tutorial", "roadmap", "interview", "course", "curriculum",
